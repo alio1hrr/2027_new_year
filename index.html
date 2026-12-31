@@ -1,0 +1,1374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Happy New Year 2027 ✨</title>
+
+  <!-- Tailwind CSS for clean responsive layout utilities -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Playfair Display (luxury serif), Poppins (modern sans), Great Vibes (festive script), Cairo (Arabic) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Great+Vibes&family=Playfair+Display:ital,wght@0,600;0,700;1,500&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet" />
+
+  <style>
+    /* =========================================
+       CUSTOMIZABLE THEME VARIABLES
+       Change these colors easily to restyle the app!
+    ========================================= */
+    :root {
+      --bg-top: #040611;
+      --bg-mid: #0c1028;
+      --bg-bottom: #190d2e;
+      --gold-light: #fff0b3;
+      --gold-main: #f5c542;
+      --gold-deep: #b88214;
+      --rose-gold: #f4a4b4;
+      --cake-dark: #2c1423;
+      --cake-mid: #3e1b2f;
+      --cake-light: #54253f;
+      --icing-top: #fff5e4;
+      --icing-drip: #f5e2c8;
+      --champagne: #ffe8a3;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: radial-gradient(ellipse at 50% 85%, #231438 0%, var(--bg-bottom) 35%, var(--bg-mid) 68%, var(--bg-top) 100%);
+      font-family: 'Poppins', sans-serif;
+      color: #fff;
+    }
+
+    /* Full-screen canvases layered behind UI */
+    #stars-canvas,
+    #fireworks-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+    #stars-canvas { z-index: 1; }
+    #fireworks-canvas { z-index: 2; }
+
+    /* Soft ambient moonlight / horizon glow */
+    .horizon-glow {
+      position: fixed;
+      bottom: -18vh;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 110vw;
+      height: 55vh;
+      background: radial-gradient(ellipse at center, rgba(245, 197, 66, 0.14) 0%, rgba(168, 85, 247, 0.08) 40%, transparent 72%);
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    /* Main centered viewport wrapper */
+    .scene-container {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1.5rem 1rem 1.75rem;
+      pointer-events: none; /* Allows clicking background to launch fireworks */
+    }
+
+    /* Interactive elements re-enable pointer events */
+    .interactive {
+      pointer-events: auto;
+    }
+
+    /* =========================================
+       TYPOGRAPHY & GLOWING TITLE
+    ========================================= */
+    .title-wrap {
+      text-align: center;
+      margin-top: 0.25rem;
+      animation: fadeDown 1.1s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .happy-script {
+      font-family: 'Great Vibes', cursive;
+      font-size: clamp(2.6rem, 7vw, 4.7rem);
+      line-height: 1.05;
+      background: linear-gradient(120deg, #fff6cf 0%, #f5c542 35%, #ffe9b8 55%, #f09bb0 80%, #fff6cf 100%);
+      background-size: 220% auto;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      filter: drop-shadow(0 0 18px rgba(245, 197, 66, 0.45));
+      animation: shimmerText 5s linear infinite;
+      margin: 0;
+    }
+
+    .year-badge {
+      display: inline-block;
+      font-family: 'Playfair Display', serif;
+      font-weight: 700;
+      font-size: clamp(1.3rem, 3.2vw, 2rem);
+      letter-spacing: 0.32em;
+      text-indent: 0.32em;
+      color: var(--gold-light);
+      text-shadow: 0 0 14px rgba(245, 197, 66, 0.65), 0 2px 10px rgba(0, 0, 0, 0.5);
+      margin-top: -0.2rem;
+    }
+
+    .subtitle {
+      font-size: clamp(0.82rem, 1.9vw, 1rem);
+      color: rgba(255, 244, 214, 0.85);
+      letter-spacing: 0.08em;
+      margin-top: 0.35rem;
+      text-shadow: 0 2px 8px rgba(0,0,0,0.6);
+      font-family: 'Poppins', sans-serif;
+      transition: opacity 0.4s ease, transform 0.4s ease;
+    }
+
+    /* Smooth flip / pop transition for the changing year digit */
+    .year-swap-out {
+      animation: digitOut 0.42s cubic-bezier(0.55, 0.06, 0.68, 0.19) forwards;
+    }
+    .year-swap-in {
+      animation: digitIn 0.68s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    .badge-pop {
+      animation: badgePop 0.65s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    /* Subtle Replay button */
+    .replay-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.45rem 1.05rem;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 230, 150, 0.32);
+      background: rgba(15, 18, 42, 0.52);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      color: rgba(255, 240, 200, 0.82);
+      font-size: 0.8rem;
+      letter-spacing: 0.05em;
+      cursor: pointer;
+      transition: all 0.22s ease;
+    }
+    .replay-btn:hover {
+      border-color: rgba(245, 197, 66, 0.78);
+      color: #fff6d6;
+      background: rgba(245, 197, 66, 0.16);
+      transform: translateY(-1px);
+    }
+    .replay-btn.hidden {
+      display: none;
+    }
+
+    /* Clickable cursor hint on the cake while in 2026 mode */
+    .cake-stage {
+      cursor: pointer;
+    }
+
+    .subtitle .arabic {
+      font-family: 'Cairo', sans-serif;
+      font-weight: 600;
+      color: #ffe399;
+    }
+
+    /* =========================================
+       3D-STYLE LUXURY NEW YEAR'S CAKE
+    ========================================= */
+    .cake-stage {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      width: 100%;
+      max-width: 420px;
+      height: 310px;
+      transform-origin: bottom center;
+      animation: floatCake 5.5s ease-in-out infinite;
+    }
+
+    /* Responsive scaling for smaller mobile screens */
+    @media (max-height: 680px) {
+      .cake-stage { transform: scale(0.82); height: 260px; }
+    }
+    @media (max-width: 390px) {
+      .cake-stage { transform: scale(0.85); }
+    }
+
+    /* Soft ambient glow beneath the pedestal */
+    .cake-aura {
+      position: absolute;
+      bottom: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 340px;
+      height: 90px;
+      border-radius: 50%;
+      background: radial-gradient(ellipse at center, rgba(245, 197, 66, 0.42) 0%, rgba(244, 164, 180, 0.16) 45%, transparent 72%);
+      filter: blur(12px);
+      z-index: 0;
+      animation: pulseAura 3.2s ease-in-out infinite alternate;
+    }
+
+    /* Pedestal / Cake Stand */
+    .pedestal {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .stand-plate {
+      width: 300px;
+      height: 22px;
+      border-radius: 50%;
+      background: linear-gradient(180deg, #fff3c4 0%, #e6b83c 45%, #8f6510 100%);
+      box-shadow:
+        0 6px 20px rgba(0, 0, 0, 0.65),
+        0 0 24px rgba(245, 197, 66, 0.25),
+        inset 0 2px 6px rgba(255, 255, 255, 0.8);
+      position: relative;
+    }
+
+    .stand-plate::after {
+      content: '';
+      position: absolute;
+      inset: 3px 16px;
+      border-radius: 50%;
+      background: linear-gradient(180deg, rgba(255,255,255,0.45), transparent);
+    }
+
+    .stand-stem {
+      width: 44px;
+      height: 26px;
+      margin-top: -6px;
+      background: linear-gradient(90deg, #7d560c 0%, #f7d66b 35%, #fff0b8 50%, #c99720 75%, #694809 100%);
+      border-radius: 0 0 10px 10px;
+      box-shadow: 0 6px 12px rgba(0,0,0,0.45);
+    }
+
+    .stand-base {
+      width: 140px;
+      height: 14px;
+      margin-top: -3px;
+      border-radius: 50%;
+      background: linear-gradient(180deg, #f7d568 0%, #b88214 55%, #5c3f06 100%);
+      box-shadow: 0 10px 22px rgba(0,0,0,0.75);
+    }
+
+    /* Cake Tiers Container */
+    .cake-body {
+      position: relative;
+      z-index: 3;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-bottom: -11px; /* Sits snugly on the plate */
+    }
+
+    .tier {
+      position: relative;
+      border-radius: 16px 16px 10px 10px;
+      background: linear-gradient(90deg, #1b0a14 0%, var(--cake-dark) 18%, var(--cake-light) 48%, var(--cake-mid) 78%, #180912 100%);
+      box-shadow:
+        inset 0 -10px 20px rgba(0, 0, 0, 0.55),
+        inset 0 6px 14px rgba(255, 224, 150, 0.14),
+        0 10px 18px rgba(0, 0, 0, 0.5);
+    }
+
+    /* Bottom Tier */
+    .tier-bottom {
+      width: 242px;
+      height: 86px;
+      z-index: 1;
+    }
+
+    /* Top Tier */
+    .tier-top {
+      width: 168px;
+      height: 68px;
+      margin-bottom: -10px;
+      z-index: 2;
+    }
+
+    /* 3D Elliptical Top Cap */
+    .tier-top::before {
+      content: '';
+      position: absolute;
+      top: -12px;
+      left: 0;
+      width: 100%;
+      height: 24px;
+      border-radius: 50%;
+      background: linear-gradient(180deg, #fffaf0 0%, #f6dfbd 65%, #e5c393 100%);
+      box-shadow: inset 0 2px 6px rgba(255, 255, 255, 0.9), 0 4px 10px rgba(0,0,0,0.2);
+      z-index: 3;
+    }
+
+    /* Glossy Frosting Drip Band */
+    .icing-band {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 22px;
+      border-radius: 14px 14px 0 0;
+      background: linear-gradient(180deg, #fff5e3 0%, #f3d7aa 100%);
+      z-index: 2;
+    }
+
+    /* Individual Drips */
+    .drips {
+      position: absolute;
+      top: 14px;
+      left: 0;
+      width: 100%;
+      display: flex;
+      justify-content: space-around;
+      padding: 0 4px;
+      z-index: 2;
+    }
+
+    .drip {
+      width: 18px;
+      background: linear-gradient(180deg, #f3d7aa 0%, #e6bc80 65%, #d6a461 100%);
+      border-radius: 0 0 12px 12px;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.25), inset -2px -2px 4px rgba(255,255,255,0.4);
+    }
+
+    /* Gold Ribbon Trim around bottom of each tier */
+    .gold-ribbon {
+      position: absolute;
+      bottom: 6px;
+      left: 0;
+      width: 100%;
+      height: 10px;
+      background: linear-gradient(90deg, #8a6010 0%, #f5c542 25%, #fff2b8 50%, #e0a924 78%, #7a540c 100%);
+      box-shadow: 0 2px 6px rgba(0,0,0,0.4);
+      z-index: 2;
+    }
+
+    /* Decorative Golden Pearls */
+    .pearls {
+      position: absolute;
+      bottom: -3px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 96%;
+      display: flex;
+      justify-content: space-between;
+      z-index: 4;
+    }
+
+    .pearl {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #ffffff 0%, #ffe694 40%, #b88214 100%);
+      box-shadow: 0 2px 4px rgba(0,0,0,0.5);
+    }
+
+    /* Subtle Cake Sparkle Stars */
+    .cake-sparkle {
+      position: absolute;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #fff5c2;
+      box-shadow: 0 0 10px 2px rgba(245, 197, 66, 0.9);
+      z-index: 5;
+      animation: twinkleDot 2.2s ease-in-out infinite alternate;
+    }
+
+    /* =========================================
+       "2027" TOPPER CANDLES & FLICKERING FLAMES
+    ========================================= */
+    .candles-row {
+      position: relative;
+      z-index: 6;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: -6px;
+    }
+
+    .candle-unit {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .candle-digit {
+      font-family: 'Playfair Display', serif;
+      font-weight: 700;
+      font-size: 2.3rem;
+      line-height: 1;
+      background: linear-gradient(180deg, #fff6cc 0%, #f5c542 45%, #c48d18 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.65)) drop-shadow(0 0 8px rgba(245, 197, 66, 0.55));
+      letter-spacing: -1px;
+    }
+
+    .candle-stick {
+      width: 3px;
+      height: 14px;
+      background: linear-gradient(180deg, #fff0b3, #b88214);
+      margin-top: 1px;
+      border-radius: 2px;
+    }
+
+    .wick {
+      width: 2px;
+      height: 7px;
+      background: #2b211a;
+      margin-bottom: -2px;
+      border-radius: 2px;
+      position: relative;
+    }
+
+    /* Flickering CSS Flame */
+    .flame {
+      position: relative;
+      width: 12px;
+      height: 22px;
+      background: radial-gradient(ellipse at 50% 75%, #ffffff 0%, #ffe66d 35%, #ff9b24 72%, rgba(255, 115, 0, 0) 100%);
+      border-radius: 50% 50% 50% 50% / 68% 68% 32% 32%;
+      box-shadow:
+        0 0 12px 3px rgba(255, 196, 54, 0.85),
+        0 0 28px 8px rgba(255, 145, 36, 0.45);
+      transform-origin: bottom center;
+      animation: flickerFlame 0.16s ease-in-out infinite alternate;
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+
+    .candle-unit:nth-child(2) .flame { animation-duration: 0.19s; animation-delay: 0.05s; }
+    .candle-unit:nth-child(3) .flame { animation-duration: 0.15s; animation-delay: 0.09s; }
+    .candle-unit:nth-child(4) .flame { animation-duration: 0.21s; animation-delay: 0.02s; }
+
+    /* Blown-out candle state */
+    .candles-out .flame {
+      opacity: 0;
+      transform: scale(0.1) translateY(8px);
+      animation: none;
+    }
+
+    /* Smoke Puff when candles are blown out */
+    .smoke {
+      position: absolute;
+      top: -6px;
+      left: 50%;
+      width: 10px;
+      height: 10px;
+      margin-left: -5px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(235, 235, 245, 0.65) 0%, rgba(200, 200, 220, 0) 75%);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .smoke.puff {
+      animation: smokeRise 1.6s ease-out forwards;
+    }
+
+    /* =========================================
+       CONTROLS & BUTTONS
+    ========================================= */
+    .controls-bar {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.7rem;
+      width: 100%;
+    }
+
+    .cta-btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+      padding: 0.85rem 1.85rem;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 230, 150, 0.65);
+      background: linear-gradient(135deg, rgba(245, 197, 66, 0.28) 0%, rgba(168, 85, 247, 0.25) 100%);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      color: #fff6d6;
+      font-weight: 500;
+      font-size: 0.96rem;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      box-shadow:
+        0 8px 28px rgba(0, 0, 0, 0.45),
+        0 0 22px rgba(245, 197, 66, 0.28),
+        inset 0 1px 0 rgba(255, 255, 255, 0.35);
+      transition: transform 0.22s ease, box-shadow 0.22s ease, background 0.22s ease;
+    }
+
+    .cta-btn:hover {
+      transform: translateY(-2px) scale(1.03);
+      background: linear-gradient(135deg, rgba(245, 197, 66, 0.42) 0%, rgba(244, 164, 180, 0.32) 100%);
+      box-shadow:
+        0 12px 32px rgba(0, 0, 0, 0.5),
+        0 0 32px rgba(245, 197, 66, 0.5),
+        inset 0 1px 0 rgba(255, 255, 255, 0.5);
+    }
+
+    .cta-btn:active {
+      transform: translateY(0) scale(0.98);
+    }
+
+    .hint-text {
+      font-size: 0.78rem;
+      color: rgba(255, 240, 200, 0.62);
+      letter-spacing: 0.05em;
+    }
+
+    /* Top-right floating Audio toggle */
+    .audio-btn {
+      position: fixed;
+      top: 1.1rem;
+      right: 1.1rem;
+      z-index: 30;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 230, 150, 0.35);
+      background: rgba(15, 18, 42, 0.6);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      color: #ffe8a3;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.22s ease;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+    }
+
+    .audio-btn:hover {
+      border-color: rgba(245, 197, 66, 0.8);
+      transform: scale(1.08);
+      box-shadow: 0 0 18px rgba(245, 197, 66, 0.35);
+    }
+
+    /* Toast banner when candles are blown out */
+    .wish-toast {
+      position: fixed;
+      top: 1.25rem;
+      left: 50%;
+      transform: translateX(-50%) translateY(-20px);
+      z-index: 30;
+      padding: 0.55rem 1.3rem;
+      border-radius: 999px;
+      background: rgba(20, 16, 44, 0.82);
+      border: 1px solid rgba(245, 197, 66, 0.55);
+      backdrop-filter: blur(10px);
+      color: #fff3c4;
+      font-size: 0.88rem;
+      letter-spacing: 0.04em;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+      white-space: nowrap;
+    }
+
+    .wish-toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* =========================================
+       KEYFRAME ANIMATIONS
+    ========================================= */
+    @keyframes shimmerText {
+      0% { background-position: 0% center; }
+      100% { background-position: 220% center; }
+    }
+
+    @keyframes fadeDown {
+      from { opacity: 0; transform: translateY(-18px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes floatCake {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-7px); }
+    }
+
+    @keyframes pulseAura {
+      from { opacity: 0.72; transform: translateX(-50%) scale(0.95); }
+      to { opacity: 1; transform: translateX(-50%) scale(1.06); }
+    }
+
+    @keyframes flickerFlame {
+      0% { transform: rotate(-2.5deg) scale(1, 0.96); }
+      50% { transform: rotate(2deg) scale(0.96, 1.06); }
+      100% { transform: rotate(-1deg) scale(1.04, 1.0); }
+    }
+
+    @keyframes smokeRise {
+      0% { opacity: 0.75; transform: translate(0, 0) scale(0.8); }
+      50% { opacity: 0.45; transform: translate(8px, -28px) scale(2.1); }
+      100% { opacity: 0; transform: translate(-6px, -62px) scale(3.4); }
+    }
+
+    @keyframes twinkleDot {
+      from { opacity: 0.25; transform: scale(0.6); }
+      to { opacity: 1; transform: scale(1.25); }
+    }
+
+    @keyframes digitOut {
+      0% { opacity: 1; transform: translateY(0) scale(1) rotateX(0deg); }
+      100% { opacity: 0; transform: translateY(-22px) scale(0.75) rotateX(70deg); }
+    }
+
+    @keyframes digitIn {
+      0% { opacity: 0; transform: translateY(26px) scale(0.55) rotateX(-70deg); filter: brightness(2) drop-shadow(0 0 18px rgba(245, 197, 66, 1)); }
+      65% { opacity: 1; transform: translateY(-5px) scale(1.18) rotateX(0deg); }
+      100% { opacity: 1; transform: translateY(0) scale(1) rotateX(0deg); }
+    }
+
+    @keyframes badgePop {
+      0% { opacity: 0.3; transform: scale(0.75); }
+      60% { opacity: 1; transform: scale(1.16); text-shadow: 0 0 28px rgba(245, 197, 66, 0.95); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Background Canvases: Stars & Stardust + Fireworks & Confetti -->
+  <canvas id="stars-canvas"></canvas>
+  <canvas id="fireworks-canvas"></canvas>
+  <div class="horizon-glow"></div>
+
+  <!-- Optional Audio Toggle Button (Web Audio API synthesized pops & chimes) -->
+  <button id="audio-toggle" class="audio-btn interactive" aria-label="Toggle Sound" title="Toggle Sound">
+    <!-- Muted icon shown by default -->
+    <svg id="icon-muted" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+      <line x1="23" y1="9" x2="17" y2="15"></line>
+      <line x1="17" y1="9" x2="23" y2="15"></line>
+    </svg>
+    <!-- Unmuted icon -->
+    <svg id="icon-sound" class="hidden" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+      <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+      <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+    </svg>
+  </button>
+
+  <!-- Wish Toast Notification -->
+  <div id="wish-toast" class="wish-toast">✨ Happy New Year 2027! ✨</div>
+
+  <!-- Main Scene Content -->
+  <main class="scene-container">
+
+    <!-- Header Typography -->
+    <header class="title-wrap">
+      <h1 class="happy-script" id="main-title">Almost Time...</h1>
+      <div class="year-badge" id="year-badge">2026</div>
+      <p class="subtitle" id="subtitle-text">
+        Click the cake or button to enter 2027
+      </p>
+    </header>
+
+    <!-- Centerpiece: 3D-Style Layered Celebration Cake -->
+    <section class="cake-stage interactive" id="cake-stage" aria-label="New Year Celebration Cake">
+      <div class="cake-aura"></div>
+
+      <!-- "2026" -> "2027" Topper Candles -->
+      <div class="candles-row" id="candles-row">
+        <div class="candle-unit">
+          <div class="smoke"></div>
+          <div class="flame"></div>
+          <div class="wick"></div>
+          <span class="candle-digit">2</span>
+          <div class="candle-stick"></div>
+        </div>
+        <div class="candle-unit">
+          <div class="smoke"></div>
+          <div class="flame"></div>
+          <div class="wick"></div>
+          <span class="candle-digit">0</span>
+          <div class="candle-stick"></div>
+        </div>
+        <div class="candle-unit">
+          <div class="smoke"></div>
+          <div class="flame"></div>
+          <div class="wick"></div>
+          <span class="candle-digit">2</span>
+          <div class="candle-stick"></div>
+        </div>
+        <div class="candle-unit" id="last-candle-unit">
+          <div class="smoke"></div>
+          <div class="flame"></div>
+          <div class="wick"></div>
+          <span class="candle-digit" id="last-digit">6</span>
+          <div class="candle-stick"></div>
+        </div>
+      </div>
+
+      <!-- Two-Tier Velvet & Gold Cake -->
+      <div class="cake-body">
+        <!-- Top Tier -->
+        <div class="tier tier-top">
+          <div class="icing-band"></div>
+          <div class="drips">
+            <div class="drip" style="height: 22px;"></div>
+            <div class="drip" style="height: 14px;"></div>
+            <div class="drip" style="height: 26px;"></div>
+            <div class="drip" style="height: 16px;"></div>
+            <div class="drip" style="height: 24px;"></div>
+            <div class="drip" style="height: 13px;"></div>
+          </div>
+          <div class="gold-ribbon"></div>
+          <div class="pearls">
+            <div class="pearl"></div><div class="pearl"></div><div class="pearl"></div>
+            <div class="pearl"></div><div class="pearl"></div><div class="pearl"></div>
+            <div class="pearl"></div><div class="pearl"></div><div class="pearl"></div>
+            <div class="pearl"></div>
+          </div>
+          <!-- Decorative sparkles -->
+          <div class="cake-sparkle" style="top: 38px; left: 26px; animation-delay: 0.2s;"></div>
+          <div class="cake-sparkle" style="top: 30px; right: 30px; animation-delay: 1.1s;"></div>
+        </div>
+
+        <!-- Bottom Tier -->
+        <div class="tier tier-bottom">
+          <div class="icing-band"></div>
+          <div class="drips">
+            <div class="drip" style="height: 20px;"></div>
+            <div class="drip" style="height: 30px;"></div>
+            <div class="drip" style="height: 15px;"></div>
+            <div class="drip" style="height: 28px;"></div>
+            <div class="drip" style="height: 19px;"></div>
+            <div class="drip" style="height: 32px;"></div>
+            <div class="drip" style="height: 17px;"></div>
+            <div class="drip" style="height: 24px;"></div>
+          </div>
+          <div class="gold-ribbon"></div>
+          <div class="pearls">
+            <div class="pearl"></div><div class="pearl"></div><div class="pearl"></div>
+            <div class="pearl"></div><div class="pearl"></div><div class="pearl"></div>
+            <div class="pearl"></div><div class="pearl"></div><div class="pearl"></div>
+            <div class="pearl"></div><div class="pearl"></div><div class="pearl"></div>
+            <div class="pearl"></div><div class="pearl"></div>
+          </div>
+          <!-- Decorative sparkles -->
+          <div class="cake-sparkle" style="top: 48px; left: 38px; animation-delay: 0.6s;"></div>
+          <div class="cake-sparkle" style="top: 44px; right: 44px; animation-delay: 1.5s;"></div>
+          <div class="cake-sparkle" style="top: 56px; left: 118px; animation-delay: 0.9s;"></div>
+        </div>
+      </div>
+
+      <!-- Luxury Gold Pedestal Stand -->
+      <div class="pedestal">
+        <div class="stand-plate"></div>
+        <div class="stand-stem"></div>
+        <div class="stand-base"></div>
+      </div>
+    </section>
+
+    <!-- Bottom Interactive Controls -->
+    <footer class="controls-bar">
+      <button id="celebrate-btn" class="cta-btn interactive">
+        <span id="btn-icon">✨</span>
+        <span id="btn-label">Welcome 2027</span>
+      </button>
+      <button id="replay-btn" class="replay-btn interactive hidden" aria-label="Replay 2026 to 2027 transition">
+        <span>↺</span>
+        <span>Replay</span>
+      </button>
+      <p class="hint-text" id="hint-text">Click the cake or button to begin the celebration</p>
+    </footer>
+
+  </main>
+
+  <script>
+    /* =====================================================================
+       HAPPY NEW YEAR 2027 - INTERACTIVE ANIMATION ENGINE
+       Includes: Twinkling stars, floating stardust, physics fireworks,
+       confetti bursts, candle blow/relight, and optional Web Audio chimes.
+    ===================================================================== */
+
+    // ---------- Canvas Setup ----------
+    const starsCanvas = document.getElementById('stars-canvas');
+    const sCtx = starsCanvas.getContext('2d');
+    const fwCanvas = document.getElementById('fireworks-canvas');
+    const fCtx = fwCanvas.getContext('2d');
+
+    let width = 0;
+    let height = 0;
+
+    function resizeCanvases() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      width = window.innerWidth;
+      height = window.innerHeight;
+
+      starsCanvas.width = width * dpr;
+      starsCanvas.height = height * dpr;
+      sCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      fwCanvas.width = width * dpr;
+      fwCanvas.height = height * dpr;
+      fCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    window.addEventListener('resize', () => {
+      resizeCanvases();
+      initStars();
+    });
+    resizeCanvases();
+
+    // ---------- Optional Web Audio Synthesizer (No External Files) ----------
+    let audioEnabled = false;
+    let audioCtx = null;
+
+    const audioBtn = document.getElementById('audio-toggle');
+    const iconMuted = document.getElementById('icon-muted');
+    const iconSound = document.getElementById('icon-sound');
+
+    audioBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      audioEnabled = !audioEnabled;
+      iconMuted.classList.toggle('hidden', audioEnabled);
+      iconSound.classList.toggle('hidden', !audioEnabled);
+
+      if (audioEnabled) {
+        if (!audioCtx) {
+          const AudioContext = window.AudioContext || window.webkitAudioContext;
+          audioCtx = new AudioContext();
+        }
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        playChime(523.25, 0.25); // Soft C5 welcome chime
+      }
+    });
+
+    function playFireworkPop(volume = 0.08) {
+      if (!audioEnabled || !audioCtx) return;
+      try {
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(160 + Math.random() * 80, now);
+        osc.frequency.exponentialRampToValueAtTime(38, now + 0.18);
+
+        gain.gain.setValueAtTime(volume, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.24);
+      } catch (_) {}
+    }
+
+    function playChime(freq = 659.25, duration = 0.5) {
+      if (!audioEnabled || !audioCtx) return;
+      try {
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, now);
+
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.09, now + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + duration + 0.05);
+      } catch (_) {}
+    }
+
+    // ---------- Twinkling Stars & Floating Golden Stardust ----------
+    let stars = [];
+    let stardust = [];
+
+    function initStars() {
+      stars = [];
+      stardust = [];
+      const starCount = Math.min(Math.floor((width * height) / 9000), 140);
+      for (let i = 0; i < starCount; i++) {
+        stars.push({
+          x: Math.random() * width,
+          y: Math.random() * (height * 0.85),
+          r: Math.random() * 1.6 + 0.4,
+          alpha: Math.random(),
+          speed: Math.random() * 0.018 + 0.005,
+          phase: Math.random() * Math.PI * 2
+        });
+      }
+
+      const dustCount = 42;
+      for (let i = 0; i < dustCount; i++) {
+        stardust.push({
+          x: Math.random() * width,
+          y: Math.random() * height,
+          r: Math.random() * 2.2 + 0.8,
+          vy: -(Math.random() * 0.35 + 0.12),
+          vx: (Math.random() - 0.5) * 0.25,
+          alpha: Math.random() * 0.55 + 0.2,
+          color: Math.random() > 0.3 ? '#f5c542' : '#ffe8c2'
+        });
+      }
+    }
+    initStars();
+
+    function drawStarsAndDust(time) {
+      sCtx.clearRect(0, 0, width, height);
+
+      // Twinkling stars
+      for (const s of stars) {
+        const twinkle = 0.25 + 0.75 * (0.5 + 0.5 * Math.sin(time * s.speed + s.phase));
+        sCtx.beginPath();
+        sCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        sCtx.fillStyle = `rgba(255, 248, 224, ${twinkle * 0.85})`;
+        sCtx.fill();
+      }
+
+      // Floating golden stardust
+      for (const d of stardust) {
+        d.x += d.vx;
+        d.y += d.vy;
+        if (d.y < -10) {
+          d.y = height + 10;
+          d.x = Math.random() * width;
+        }
+        if (d.x < -10) d.x = width + 10;
+        if (d.x > width + 10) d.x = -10;
+
+        sCtx.save();
+        sCtx.globalAlpha = d.alpha;
+        sCtx.fillStyle = d.color;
+        sCtx.shadowBlur = 8;
+        sCtx.shadowColor = d.color;
+        sCtx.beginPath();
+        sCtx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+        sCtx.fill();
+        sCtx.restore();
+      }
+    }
+
+    // ---------- Fireworks & Confetti Physics Engine ----------
+    const PALETTES = [
+      ['#fff1b8', '#f5c542', '#e09f1f'], // Gold & Champagne
+      ['#ffd1dc', '#f4a4b4', '#e86f8f'], // Rose Gold
+      ['#e0f7ff', '#7dd3fc', '#38bdf8'], // Electric Blue
+      ['#f3e8ff', '#d8b4fe', '#f5c542'], // Royal Lavender & Gold
+      ['#fff7ed', '#fdba74', '#fb7185']  // Warm Sunset Spark
+    ];
+
+    const rockets = [];
+    const particles = [];
+    const confetti = [];
+
+    class Rocket {
+      constructor(targetX, targetY) {
+        this.x = targetX + (Math.random() - 0.5) * 80;
+        this.y = height + 10;
+        this.targetX = targetX;
+        this.targetY = targetY;
+        const speed = 11 + Math.random() * 4;
+        const angle = Math.atan2(targetY - this.y, targetX - this.x);
+        this.vx = Math.cos(angle) * speed;
+        this.vy = Math.sin(angle) * speed;
+        this.trail = [];
+        this.palette = PALETTES[Math.floor(Math.random() * PALETTES.length)];
+        this.exploded = false;
+      }
+
+      update() {
+        this.trail.push({ x: this.x, y: this.y });
+        if (this.trail.length > 8) this.trail.shift();
+
+        this.x += this.vx;
+        this.y += this.vy;
+
+        if (this.y <= this.targetY || this.vy >= 0) {
+          this.exploded = true;
+          createExplosion(this.x, this.y, this.palette);
+        }
+      }
+
+      draw() {
+        if (this.trail.length < 2) return;
+        fCtx.beginPath();
+        fCtx.moveTo(this.trail[0].x, this.trail[0].y);
+        for (let i = 1; i < this.trail.length; i++) {
+          fCtx.lineTo(this.trail[i].x, this.trail[i].y);
+        }
+        fCtx.strokeStyle = this.palette[0];
+        fCtx.lineWidth = 2;
+        fCtx.stroke();
+
+        fCtx.beginPath();
+        fCtx.arc(this.x, this.y, 2.5, 0, Math.PI * 2);
+        fCtx.fillStyle = '#fff';
+        fCtx.fill();
+      }
+    }
+
+    function createExplosion(x, y, palette) {
+      playFireworkPop(0.06);
+      const count = 58 + Math.floor(Math.random() * 34);
+      for (let i = 0; i < count; i++) {
+        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.12;
+        const speed = Math.random() * 4.8 + 1.6;
+        particles.push({
+          x,
+          y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          alpha: 1,
+          decay: Math.random() * 0.014 + 0.011,
+          color: palette[Math.floor(Math.random() * palette.length)],
+          size: Math.random() * 2.2 + 1.1,
+          gravity: 0.055,
+          friction: 0.975,
+          trail: []
+        });
+      }
+    }
+
+    function launchFirework(x, y) {
+      const tx = x !== undefined ? x : width * (0.15 + Math.random() * 0.7);
+      const ty = y !== undefined ? y : height * (0.12 + Math.random() * 0.36);
+      rockets.push(new Rocket(tx, ty));
+    }
+
+    function spawnConfettiShower(amount = 90) {
+      const colors = ['#f5c542', '#fff0b3', '#f4a4b4', '#c084fc', '#38bdf8', '#ffffff'];
+      for (let i = 0; i < amount; i++) {
+        confetti.push({
+          x: Math.random() * width,
+          y: -20 - Math.random() * height * 0.35,
+          w: Math.random() * 8 + 4,
+          h: Math.random() * 5 + 3,
+          vx: (Math.random() - 0.5) * 2.4,
+          vy: Math.random() * 2.8 + 1.6,
+          angle: Math.random() * Math.PI * 2,
+          spin: (Math.random() - 0.5) * 0.18,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          alpha: 1
+        });
+      }
+    }
+
+    // ---------- Main Animation Loop ----------
+    let lastAutoLaunch = 0;
+    let frameCount = 0;
+    let celebrationActive = false; // Fireworks remain OFF until 2026 -> 2027 transition completes
+
+    function animate(timestamp) {
+      frameCount++;
+
+      // Draw stars & stardust on background canvas
+      drawStarsAndDust(frameCount);
+
+      // Softly fade previous firework trails for buttery motion blur
+      fCtx.globalCompositeOperation = 'destination-out';
+      fCtx.fillStyle = 'rgba(0, 0, 0, 0.22)';
+      fCtx.fillRect(0, 0, width, height);
+      fCtx.globalCompositeOperation = 'lighter';
+
+      // Auto-launch ambient fireworks ONLY after entering 2027
+      if (celebrationActive && timestamp - lastAutoLaunch > 1350 + Math.random() * 900) {
+        launchFirework();
+        lastAutoLaunch = timestamp;
+      }
+
+      // Update & draw rockets
+      for (let i = rockets.length - 1; i >= 0; i--) {
+        rockets[i].update();
+        rockets[i].draw();
+        if (rockets[i].exploded) rockets.splice(i, 1);
+      }
+
+      // Update & draw firework particles
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.trail.push({ x: p.x, y: p.y });
+        if (p.trail.length > 5) p.trail.shift();
+
+        p.vx *= p.friction;
+        p.vy *= p.friction;
+        p.vy += p.gravity;
+        p.x += p.vx;
+        p.y += p.vy;
+        p.alpha -= p.decay;
+
+        if (p.alpha <= 0) {
+          particles.splice(i, 1);
+          continue;
+        }
+
+        // Draw short streak trail
+        if (p.trail.length > 1) {
+          fCtx.beginPath();
+          fCtx.moveTo(p.trail[0].x, p.trail[0].y);
+          fCtx.lineTo(p.x, p.y);
+          fCtx.strokeStyle = p.color;
+          fCtx.globalAlpha = p.alpha * 0.5;
+          fCtx.lineWidth = p.size * 0.85;
+          fCtx.stroke();
+        }
+
+        fCtx.beginPath();
+        fCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        fCtx.fillStyle = p.color;
+        fCtx.globalAlpha = p.alpha;
+        fCtx.fill();
+      }
+
+      // Draw confetti in normal blending mode
+      fCtx.globalCompositeOperation = 'source-over';
+      for (let i = confetti.length - 1; i >= 0; i--) {
+        const c = confetti[i];
+        c.x += c.vx + Math.sin(frameCount * 0.03 + i) * 0.4;
+        c.y += c.vy;
+        c.angle += c.spin;
+
+        if (c.y > height + 20) {
+          confetti.splice(i, 1);
+          continue;
+        }
+
+        fCtx.save();
+        fCtx.translate(c.x, c.y);
+        fCtx.rotate(c.angle);
+        fCtx.fillStyle = c.color;
+        fCtx.globalAlpha = c.alpha;
+        fCtx.fillRect(-c.w / 2, -c.h / 2, c.w, c.h);
+        fCtx.restore();
+      }
+
+      fCtx.globalAlpha = 1;
+      requestAnimationFrame(animate);
+    }
+
+    // ---------- Interactions ----------
+    // Click / tap anywhere on the sky to launch fireworks (only after entering 2027)
+    document.body.addEventListener('pointerdown', (e) => {
+      if (e.target.closest('button') || e.target.closest('#cake-stage')) return;
+      if (!celebrationActive) return;
+      launchFirework(e.clientX, e.clientY);
+    });
+
+    // State & UI Elements
+    const mainTitle = document.getElementById('main-title');
+    const yearBadge = document.getElementById('year-badge');
+    const subtitleText = document.getElementById('subtitle-text');
+    const lastDigit = document.getElementById('last-digit');
+    const cakeStage = document.getElementById('cake-stage');
+    const celebrateBtn = document.getElementById('celebrate-btn');
+    const replayBtn = document.getElementById('replay-btn');
+    const hintText = document.getElementById('hint-text');
+    const candlesRow = document.getElementById('candles-row');
+    const btnIcon = document.getElementById('btn-icon');
+    const btnLabel = document.getElementById('btn-label');
+    const wishToast = document.getElementById('wish-toast');
+
+    let is2027 = false;
+    let isTransitioning = false;
+    let candlesLit = true;
+    let toastTimer = null;
+
+    function showToast(message) {
+      wishToast.textContent = message;
+      wishToast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => wishToast.classList.remove('show'), 3600);
+    }
+
+    function trigger2027Transition() {
+      if (is2027 || isTransitioning) return;
+      isTransitioning = true;
+
+      // Hide primary prompt button during transition
+      celebrateBtn.style.pointerEvents = 'none';
+      celebrateBtn.style.opacity = '0.6';
+
+      // Step 1: Smoothly flip/fade out the "6" candle digit
+      lastDigit.classList.remove('year-swap-in');
+      lastDigit.classList.add('year-swap-out');
+
+      setTimeout(() => {
+        // Step 2: Swap "6" -> "7" with golden pop-in bounce
+        lastDigit.textContent = '7';
+        lastDigit.classList.remove('year-swap-out');
+        void lastDigit.offsetWidth;
+        lastDigit.classList.add('year-swap-in');
+
+        // Update header typography to Happy New Year 2027
+        mainTitle.textContent = 'Happy New Year';
+        yearBadge.textContent = '2027';
+        yearBadge.classList.remove('badge-pop');
+        void yearBadge.offsetWidth;
+        yearBadge.classList.add('badge-pop');
+        subtitleText.textContent = 'Wishing you joy, health & endless bright moments';
+        hintText.textContent = 'Tap anywhere on the sky to launch fireworks ✨';
+
+        // Update button to allow blowing/relighting candles in 2027
+        btnIcon.textContent = '🎂';
+        btnLabel.textContent = 'Blow Candles & Celebrate';
+        celebrateBtn.style.opacity = '1';
+        celebrateBtn.style.pointerEvents = 'auto';
+        replayBtn.classList.remove('hidden');
+
+        // Mark state as 2027 and start fireworks AFTER the swap
+        is2027 = true;
+        isTransitioning = false;
+        celebrationActive = true;
+        lastAutoLaunch = performance.now();
+
+        showToast('✨ Happy New Year 2027! ✨');
+
+        // Celebratory chime chord
+        playChime(523.25, 0.7);
+        setTimeout(() => playChime(659.25, 0.7), 110);
+        setTimeout(() => playChime(783.99, 0.9), 220);
+
+        // Grand opening fireworks salvo + confetti burst
+        for (let i = 0; i < 6; i++) {
+          setTimeout(() => {
+            launchFirework(
+              width * (0.14 + Math.random() * 0.72),
+              height * (0.14 + Math.random() * 0.34)
+            );
+          }, i * 190);
+        }
+        spawnConfettiShower(120);
+      }, 420);
+    }
+
+    function resetTo2026() {
+      if (isTransitioning) return;
+      is2027 = false;
+      celebrationActive = false;
+      candlesLit = true;
+      candlesRow.classList.remove('candles-out');
+
+      // Clear active fireworks and confetti for a calm 2026 night scene
+      rockets.length = 0;
+      particles.length = 0;
+      confetti.length = 0;
+      fCtx.clearRect(0, 0, width, height);
+
+      // Reset candles & typography to 2026
+      lastDigit.classList.remove('year-swap-in', 'year-swap-out');
+      lastDigit.textContent = '6';
+      mainTitle.textContent = 'Almost Time...';
+      yearBadge.textContent = '2026';
+      yearBadge.classList.remove('badge-pop');
+      subtitleText.textContent = 'Click the cake or button to enter 2027';
+      hintText.textContent = 'Click the cake or button to begin the celebration';
+
+      btnIcon.textContent = '✨';
+      btnLabel.textContent = 'Welcome 2027';
+      replayBtn.classList.add('hidden');
+      wishToast.classList.remove('show');
+    }
+
+    // Clicking the cake triggers 2026 -> 2027 (or launches a firework in 2027)
+    cakeStage.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (!is2027) {
+        trigger2027Transition();
+      } else {
+        launchFirework(width * 0.5, height * 0.25);
+      }
+    });
+
+    // Main CTA button: enters 2027 first, then blows/relights candles
+    celebrateBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (!is2027) {
+        trigger2027Transition();
+        return;
+      }
+
+      if (candlesLit) {
+        // Blow out candles with smoke puffs & trigger grand finale!
+        candlesLit = false;
+        candlesRow.classList.add('candles-out');
+
+        document.querySelectorAll('.smoke').forEach((s, idx) => {
+          s.classList.remove('puff');
+          void s.offsetWidth; // Restart animation cleanly
+          s.style.animationDelay = `${idx * 0.08}s`;
+          s.classList.add('puff');
+        });
+
+        btnIcon.textContent = '🕯️';
+        btnLabel.textContent = 'Relight Candles';
+        showToast('✨ Make a wish! Happy New Year 2027 ✨');
+
+        // Grand celebratory chime chord
+        playChime(523.25, 0.7);
+        setTimeout(() => playChime(659.25, 0.7), 110);
+        setTimeout(() => playChime(783.99, 0.9), 220);
+
+        // Grand Finale Fireworks Burst
+        for (let i = 0; i < 6; i++) {
+          setTimeout(() => {
+            launchFirework(
+              width * (0.14 + Math.random() * 0.72),
+              height * (0.14 + Math.random() * 0.32)
+            );
+          }, i * 190);
+        }
+        spawnConfettiShower(110);
+      } else {
+        // Relight the candles
+        candlesLit = true;
+        candlesRow.classList.remove('candles-out');
+        btnIcon.textContent = '🎂';
+        btnLabel.textContent = 'Blow Candles & Celebrate';
+        playChime(659.25, 0.45);
+        showToast('🕯️ Candles relit — ready to celebrate again!');
+      }
+    });
+
+    // Replay button resets back to 2026
+    replayBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      resetTo2026();
+    });
+
+    // Start the calm 2026 starry night animation loop on load (no fireworks yet)
+    window.addEventListener('load', () => {
+      requestAnimationFrame(animate);
+    });
+  </script>
+</body>
+</html>
